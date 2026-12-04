@@ -217,7 +217,78 @@ export function auditContent(model, { rootDir } = {}) {
   const nodes = Array.isArray(model.nodes) ? model.nodes : [];
   const edges = Array.isArray(model.edges) ? model.edges : [];
   const groups = Array.isArray(model.groups) ? model.groups : [];
+  const notes = Array.isArray(model.notes) ? model.notes : [];
+  const fragments = Array.isArray(model.fragments) ? model.fragments : [];
   const nodeById = new Map(nodes.map((n) => [n?.id, n]));
+
+  // 1b. Engine-aligned evidence & assumption checks for the 15 standard diagram types
+  // (keeps check-diagram-content.mjs in sync with lily-tech-diagram/scripts/model.mjs)
+  const isGalleryType = type === 'architecture-panorama' || type === 'domain-landscape' || type === 'overview';
+  if (!isGalleryType) {
+    const checkEvidenceAndAssumption = (list, listName) => {
+      for (const [i, item] of list.entries()) {
+        if (!record(item)) continue;
+        const p = `${listName}[${i}]`;
+        const ev = item.evidence;
+        if (
+          !Array.isArray(ev) ||
+          ev.length === 0 ||
+          ev.some((id) => typeof id !== 'string' || !Object.hasOwn(sources, id))
+        ) {
+          addError(
+            'EVIDENCE_MISSING_OR_INVALID',
+            `${p}.evidence`,
+            `${p}（${str(item.id || item.label || i)}）缺少有效 evidence 数组或引用了未在 sources 中登记的来源 ID`,
+            `为 ${p} 补充非空 evidence: ["<sourceId>"]，且所有 ID 必须在顶层 sources 中已定义（lily-tech-diagram 渲染引擎对 nodes/edges/groups/notes/fragments 均强校验 evidence）`
+          );
+        }
+        if (item.assumption === true && model.allowAssumptions !== true) {
+          addError(
+            'ASSUMPTION_UNDECLARED',
+            `${p}.assumption`,
+            `${p} 标注了 assumption=true，但顶层未显式声明 allowAssumptions: true`,
+            '在顶层 JSON 增加 "allowAssumptions": true，或改用已核实事实'
+          );
+        }
+      }
+    };
+    checkEvidenceAndAssumption(nodes, 'nodes');
+    checkEvidenceAndAssumption(edges, 'edges');
+    checkEvidenceAndAssumption(groups, 'groups');
+    checkEvidenceAndAssumption(notes, 'notes');
+    checkEvidenceAndAssumption(fragments, 'fragments');
+
+    const VALID_NOTE_KINDS = new Set([
+      'note',
+      'attention',
+      'focus',
+      'risk',
+      'constraint',
+      'assumption',
+      'unknown',
+      'conclusion',
+      'action',
+    ]);
+    for (const [i, n] of notes.entries()) {
+      if (!record(n)) continue;
+      const p = `notes[${i}]`;
+      if (!VALID_NOTE_KINDS.has(n.kind)) {
+        addError(
+          'INVALID_NOTE_KIND',
+          `${p}.kind`,
+          `notes[${i}] 使用了 lily-tech-diagram 不支持的提示类型 "${String(n.kind ?? '')}"`,
+          'notes[].kind 仅允许：note | attention | focus | risk | constraint | assumption | unknown | conclusion | action（禁用 info / rule 等自造值）'
+        );
+      } else if (n.kind === 'risk' && (!str(n.trigger) || !str(n.impact))) {
+        addError(
+          'RISK_NOTE_INCOMPLETE',
+          p,
+          `notes[${i}] 为 risk 类型但缺少 trigger 或 impact 说明`,
+          'risk 提示必须同时提供非空 trigger（触发条件）与 impact（影响）'
+        );
+      }
+    }
+  }
 
   // 2. Type-specific content quality rules across all 18 types
   if (type === 'event-storming') {

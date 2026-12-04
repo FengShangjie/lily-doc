@@ -211,6 +211,36 @@ test('flowchart/state/usecase/panorama/c4/sequence/class/dfd/roadmap/gantt rules
   });
   assert.ok(uc.errors.some((e) => e.code === 'USECASE_UI_BUTTON_LEAK'));
 
+  // Activity missing groups[].evidence and notes[].evidence (engine contract alignment)
+  const actMissingEv = auditContent({
+    version: 1,
+    type: 'activity',
+    title: '审核发布活动图',
+    question: '审核发布跨角色流程',
+    scope: '运营与审核员',
+    sources: realSources,
+    groups: [
+      { id: 'laneOp', label: '运营' },
+      { id: 'laneRev', label: '审核员', evidence: ['nonexistent'] },
+    ],
+    nodes: [
+      { id: 's', label: '开始', kind: 'start', group: 'laneOp', evidence: ['prd'] },
+      { id: 'e', label: '结束', kind: 'end', group: 'laneRev', evidence: ['prd'] },
+    ],
+    edges: [{ id: 'e1', from: 's', to: 'e', kind: 'flow', label: '提交', evidence: ['prd'] }],
+    notes: [
+      { id: 'n1', kind: 'assumption', text: '假设说明', anchor: 's', assumption: true },
+      { id: 'n2', kind: 'info', text: '非法提示类型', anchor: 's', evidence: ['prd'] },
+    ],
+    composition: {},
+  });
+  assert.equal(actMissingEv.ok, false);
+  assert.ok(actMissingEv.errors.some((e) => e.code === 'EVIDENCE_MISSING_OR_INVALID' && e.path === 'groups[0].evidence'));
+  assert.ok(actMissingEv.errors.some((e) => e.code === 'EVIDENCE_MISSING_OR_INVALID' && e.path === 'groups[1].evidence'));
+  assert.ok(actMissingEv.errors.some((e) => e.code === 'EVIDENCE_MISSING_OR_INVALID' && e.path === 'notes[0].evidence'));
+  assert.ok(actMissingEv.errors.some((e) => e.code === 'ASSUMPTION_UNDECLARED' && e.path === 'notes[0].assumption'));
+  assert.ok(actMissingEv.errors.some((e) => e.code === 'INVALID_NOTE_KIND' && e.path === 'notes[1].kind'));
+
   // Panorama tech stack leak
   const pano = auditContent({
     kind: 'architecture-panorama',

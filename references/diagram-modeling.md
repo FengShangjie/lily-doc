@@ -15,6 +15,14 @@
    - **DDD 严格三步递进链**：① `event-storming`（领域事件拆分）→ ② `domain-model / domain-landscape`（聚合根 / 实体 / 值对象）→ ③ `context-map`（限界上下文）→ ④ `er`（落表 DDL）& `class`（核心扩展点）
    - **系统实现与机制链**：`c4`（Context → Container → Component → Deployment）& `network-topology` → `sequence`（总体命令交互）→ 关键机制图（幂等/一致性/缓存/补偿）& `dfd`（数据流/ETL/脱敏）
    - **交付与规划链**：`roadmap`（分期路线）→ `gantt`（精确排期与依赖）
+5. **通用 JSON 契约速查（与 `lily-tech-diagram` 100% 对齐，避免反复跨仓翻示例）**：
+   - 15 种标准图型顶层必填：`version: 1`、`type`、`title`、`question`、`scope`、`sources: { "<srcId>": { "text": "...", "location": "真实文件#章节" } }`、`nodes`、`edges`、`groups`、`composition: { "density": "medium", "direction": "RIGHT"|"DOWN", "fontProfile": "ppt-readable" }`。
+   - **全元素 `evidence` 与 `notes[].kind` 强约束**：`nodes[]`、`edges[]`、`groups[]`、`notes[]`、`fragments[]` **每一项都必须带非空 `evidence: ["<srcId>"]`**（`groups` 最易漏写，漏写会被 `lily-tech-diagram` 拒收）；凡标 `assumption: true` 的图必须在顶层显式声明 `"allowAssumptions": true`；`notes[].kind` 仅允许 `note | attention | focus | risk | constraint | assumption | unknown | conclusion | action`（禁用 `info` / `rule`；`risk` 须含 `trigger` 与 `impact`）。
+   - **高频图型核心字段速查**：
+     - `event-storming`：`nodes[].kind` ∈ `command | event | query`，`command` 配 `pair: ["evtId"]`，`edges: []`，每组放同业务域，`groups[].evidence` 必填；定时/回调独立事件写进 `notes`。
+     - `domain-model`：顶层必填 `context`；`nodes[].kind` ∈ `root | entity | value-object`，`groups[].kind: "aggregate"`；聚合内边 `composition`，跨聚合边 `id-reference` + `reference: "<rootId>"`；若 `composition.domainLabels: "names-only"`，节点须含 `english` 且不放 `description/details`。
+     - `context-map`：`nodes[].kind` ∈ `core | supporting | generic`，`edges[].kind: "integration"` + `pattern`（`ACL | OHS | Conformist | Customer-Supplier | Published-Language | Partnership | Shared-Kernel`），`groups: []`。
+     - `activity`：`groups[]` 为角色泳道（**务必带 `evidence`**），`nodes[].kind` ∈ `start | process | decision | fork | join | end` 并绑 `group`，`edges[].kind: "flow"`。
 
 ---
 

@@ -1,7 +1,8 @@
 ---
 name: lily-doc
-version: 3.0.0
 description: 生成或修改中文 PRD、后端/前端技术方案、架构/调研、测试用例、月报及检查清单（Checklist）文档；支持飞书同步、文档评审、全图型内容建模质检和明确请求的 Meegle 需求/任务操作。
+metadata:
+  version: "3.0.1"
 ---
 
 # lily-doc
@@ -75,7 +76,7 @@ Backend, frontend and architecture proposals must answer **Why / Alternatives / 
 
 ## PRD essentials
 
-Use the PRD template as a reusable fillable structure: clarify business motivation, users/scenarios, feature scope, page/field behavior, business rules, permissions, metrics, failure recovery and acceptance. Apply Why/Alternatives/Trade-offs/Risks at the product-decision level; do not force storage/API implementation choices into a PRD. Select business diagrams from the template using `lily-tech-diagram`, embed them beside the relevant rules, and map rule IDs to acceptance criteria. Simple queries need complete product behavior, not mandatory flowcharts. For page-related PRDs/frontend designs, follow `references/prototypes.md`: inspect/reuse matching existing prototypes first; if missing, prefer the user-selected ui-skills-root plugin or installed skill to select minimal guidance, then implement a usable prototype. If unavailable, design directly with available tools rather than block or auto-install. Apply the user-centered usability/visual/simplicity/lifecycle acceptance criteria. Do not confuse UI prototypes with technical diagrams. A template may contain fill-in slots; a finished PRD must replace them with sourced decisions or explicit unresolved items. Template maintenance does not authorize publishing a new Feishu document.
+Use the PRD template as a reusable fillable structure: clarify business motivation, users/scenarios, feature scope, page/field behavior, business rules, permissions, metrics, failure recovery and acceptance. For small-scope internal/workflow PRDs (e.g. ≤ 5 core features, small team), follow the template’s **Small-Scope Profile** to keep prose concise (~150–220 lines) without dropping minimal-solution gates, compatibility/extension hooks, window/long-text rules, or acceptance criteria, and reconcile status enum counts across fields, tables, prose, and diagrams. Apply Why/Alternatives/Trade-offs/Risks at the product-decision level; do not force storage/API implementation choices into a PRD. Select business diagrams from the template using `lily-tech-diagram`, embed them beside the relevant rules, and map rule IDs to acceptance criteria. Simple queries need complete product behavior, not mandatory flowcharts. For page-related PRDs/frontend designs, follow `references/prototypes.md`: inspect/reuse matching existing prototypes first; if missing, prefer the user-selected ui-skills-root plugin or installed skill to select minimal guidance, then implement a usable prototype. If unavailable, design directly with available tools rather than block or auto-install. Apply the user-centered usability/visual/simplicity/lifecycle acceptance criteria. Do not confuse UI prototypes with technical diagrams. A template may contain fill-in slots; a finished PRD must replace them with sourced decisions or explicit unresolved items. Template maintenance does not authorize publishing a new Feishu document.
 
 ## One factual analysis, one canonical draft
 
