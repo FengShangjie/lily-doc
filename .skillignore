@@ -1,0 +1,11 @@
+# Excluded from runtime OSS skill bundles packed by scripts/pack_skills_registry.py
+.git/
+.github/
+dist-skills/
+doc-fetch-resources/
+evals/
+scripts/*.test.mjs
+scripts/pack_skills_registry.py
+*.tmp
+*.log
+.DS_Store
